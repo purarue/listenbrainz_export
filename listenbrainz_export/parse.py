@@ -17,10 +17,10 @@ def handle_path(path: PathIsh) -> Path:
     return path
 
 
-def _parse_date(s: str | int | None) -> datetime | None:
+def _parse_date(s: str | int | float | None) -> datetime | None:
     if s is None:
         return None
-    if isinstance(s, int):
+    if isinstance(s, (int, float)):
         return datetime.fromtimestamp(s, tz=timezone.utc)
     elif isinstance(s, str):
         return datetime.strptime(s, DATE_REGEX)
@@ -50,8 +50,8 @@ class Listen(NamedTuple):
         # just extracts the most useful stuff and attaches the
         # rest onto metadata
         track_metadata = blob.pop("track_metadata", {})
-        listened_at: int | None = blob.pop("listened_at", None)
-        inserted_at: str | None = blob.pop("inserted_at", None)
+        listened_at: int | float | None = blob.pop("listened_at", None)
+        inserted_at: str | int | None = blob.pop("inserted_at", None)
         recording_id: str | None = blob.pop("recording_msid", None)
         username: str | None = blob.pop("user_name", None)
         release_name = track_metadata.pop("release_name", None)
