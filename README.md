@@ -2,7 +2,8 @@
 
 Export your scrobbling history form [ListenBrainz](https://listenbrainz.org/). ListenBrainz is a public/open-source alternative to RateYourMusic
 
-Since the data is public, no API key/Authentication is required.
+Public history and now-playing queries need no authentication. The optional
+archive command uses a ListenBrainz user token.
 
 ## Installation
 
@@ -32,6 +33,30 @@ Or can request only recent listens:
 listenbrainz_export export purarue --days 30
 ```
 
+### Export a large history
+
+For a full backup or a long date range, set `LB_TOKEN` in your environment
+using your private [ListenBrainz user token](https://listenbrainz.org/settings/).
+The [export API](https://listenbrainz.readthedocs.io/en/latest/users/api/export.html)
+uses the account associated with that token. No username is needed.
+
+```bash
+listenbrainz_export archive > data.json
+listenbrainz_export archive --start-time 1767225600 --end-time 1769903999 > january.json
+```
+
+Both bounds are optional, inclusive UNIX timestamps in seconds. The command
+resumes a matching pending job or reuses the latest unexpired matching archive
+(which can be up to 30 days old). Use `--fresh` to skip completed archives.
+ListenBrainz allows one pending export per account and emails you when ready.
+If interrupted, rerun with the same bounds without `--fresh` to resume.
+
+The ZIP streams to a temporary file. Only listens are printed, in the same
+newest-first JSON array format as `export`. For recent listens and incremental
+updates, use `export` with `--days` or `--pages`.
+
+### Parse the results
+
 [`listenbrainz_export.parse`](./listenbrainz_export/parse.py) includes a model of the data and some functions to parse them into python objects, like:
 
 ```python
@@ -59,6 +84,7 @@ The return code is 0 if there is a song playing, 1 if there is no song playing.
 git clone 'https://github.com/purarue/listenbrainz_export'
 cd ./listenbrainz_export
 pip install '.[testing]'
+python -m unittest discover -s tests
 mypy ./listenbrainz_export
 flake8 ./listenbrainz_export
 ```
